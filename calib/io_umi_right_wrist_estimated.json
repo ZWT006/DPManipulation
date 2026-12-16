@@ -1,0 +1,59 @@
+{
+  "note": "ROUGH estimate from data (scripts/calib_wrist_from_motion.py), not a real calibration. Rotation and focal estimated; translation (unreliable estimate) replaced by the mirrored calib/iomt_left_wrist_estimated.json translation.",
+  "image_size_wh": [
+    320,
+    240
+  ],
+  "K": [
+    [
+      116.0,
+      0,
+      160.0
+    ],
+    [
+      0,
+      116.0,
+      120.0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "D_fisheye": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "T_pose_cam": [
+    [
+      0.9876930915825388,
+      -0.02240389997125881,
+      0.15479154403973044,
+      0.0343
+    ],
+    [
+      -0.0002502170989748626,
+      -0.9899125722172064,
+      -0.14167934485209052,
+      0.0249
+    ],
+    [
+      0.15640426538790222,
+      0.1398969786392544,
+      -0.9777354146884921,
+      -0.0052
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "pose_frame": "world",
+  "median_rotation_residual_deg": 5.075399969666454,
+  "vo_pose_rotation_ratio": 1.0402983742631637
+}

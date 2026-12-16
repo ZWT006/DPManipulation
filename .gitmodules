@@ -1,0 +1,9 @@
+[submodule "lerobot"]
+	path = lerobot
+	url = https://github.com/huggingface/lerobot.git
+[submodule "diffusion_policy"]
+	path = diffusion_policy
+	url = https://github.com/real-stanford/diffusion_policy.git
+[submodule "umi_ref"]
+	path = umi_ref
+	url = https://github.com/real-stanford/universal_manipulation_interface.git

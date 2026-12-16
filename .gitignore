@@ -1,0 +1,22 @@
+# datasets and training runs (large; copy separately, see TRAINING.md)
+/data/
+/outputs/
+*.pt
+*.pth
+*.ckpt
+*.tar
+*.mp4
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# local Claude Code settings
+.claude/settings.local.json
