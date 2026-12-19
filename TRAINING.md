@@ -31,6 +31,7 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 pip install -e "lerobot[training,diffusion,pi,peft,smolvla,viz]" --extra-index-url https://download.pytorch.org/whl/cu128
 # the PyPI torchcodec pulled in above is built for CUDA 13 and fails to load; use the CPU build matching torch 2.11
 pip install --force-reinstall --no-deps "torchcodec==0.11.*" --index-url https://pypi.org/simple
+pip install pyserial   # only for the live test (4.5): reads the gripper servo
 ```
 
 Check the install:
@@ -106,9 +107,10 @@ Output directory:
 
 ## 4. Evaluate
 
-Evaluation is **offline** only: the predicted trajectories are compared with the human demonstrations on held-out
-validation episodes. There is no closed-loop robot test yet. `--val-every` must match the training run; the commands
-below assume training used `--val-every 5`.
+Sections 4.1–4.4 are offline: the predicted trajectories are compared with the human demonstrations on held-out
+validation episodes. Section 4.5 runs the policy live on the gripper camera, with no ground truth. There is no
+closed-loop robot test yet. `--val-every` must match the training run; the commands below assume training used
+`--val-every 5`.
 
 ### 4.1 Validation metrics during training
 
@@ -161,3 +163,48 @@ the gripper actually goes next. The calibration file format is in [README.md](RE
 - `T_pose_cam`: the camera pose in the gripper-pose frame, from your mounting.
 - Without a wrist calibration, `scripts/calib_wrist_from_motion.py` estimates a rough one from the data (see README).
   For our device's left wrist camera, use `calib/iomt_left_wrist_estimated.json`.
+
+### 4.5 Live test on the gripper camera
+
+Runs the policy on the live gripper camera and draws the denoised trajectories onto the image as it updates. There is
+no ground truth here: this shows how the model reacts to the scene in front of it.
+
+```bash
+python -m umi_dp.live --ckpt outputs/io_right_pick/last.pt --calib calib/iomt_left_wrist_estimated.json
+```
+
+Hardware: the IO gripper (`io_gripper_sdk/` submodule, docs only; the script talks to the devices directly). It has
+two USB devices behind one hub:
+
+- camera: `/dev/v4l/by-id/usb-HBVCAM_Camera_USB_HDR_Camera_G2026079-video-index0` (`--camera`). It is captured at
+  640×480 (`--capture-size`), which has the same field of view as the 2048×1536 mode of the IO recordings, and
+  resized to 320×240.
+- gripper servo (Feetech): `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`, **ID 11, 115200 baud** (not the ID 1
+  in the SDK's `gripper_config.yaml`). The script only reads its position; it never writes to the servo.
+
+What the policy is given:
+
+- images: the last 2 consecutive frames (30 fps).
+- EE poses: **assumed stationary.** The model takes the poses of the last 2 frames relative to the current one, so
+  apart from the gripper the only information in them is the motion over the last 1/30 s. Nothing tracks the
+  gripper pose here, so that motion is set to zero. The predictions are relative to the current gripper frame, so no
+  absolute pose is needed.
+- gripper opening: from the servo position, mapped linearly onto the training range. Calibrate it once: close the
+  gripper fully and press **set closed**, open it fully and press **set open**. The values are saved to
+  `calib/io_gripper_servo.json` (`--grip-calib`). Until both are set, or with `--no-servo`, the **gripper** slider
+  is used.
+
+Window:
+
+- left: live image with the final samples (plasma: now → +1 s) and their mean (cyan). Projecting onto the image
+  needs `--calib`; the projection is only as good as that calibration.
+- right: the same samples in the current gripper frame (top view x–y and side view x–z, mm, axes zoom to fit) and
+  the predicted gripper opening.
+- bottom: the denoising steps. Each thumbnail shows the clean trajectory x0 predicted after that DDIM step; tick
+  **noisy x_t** to show the intermediate noisy samples instead.
+- controls: number of samples, fixed noise seed (keeps the same initial noise, so changes come from the image),
+  space = pause, r = record an mp4 to `<checkpoint dir>/live/`, q = quit.
+
+With 16 samples on an RTX 5090 a prediction takes ~43 ms. The window updates at ~16 Hz, and a frame is ~90 ms old
+when it is shown.
+

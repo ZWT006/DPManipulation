@@ -18,6 +18,7 @@ References:
 | `umi_dp/` | our code: data layer, model, training, evaluation (`python -m umi_dp.<module>`) |
 | `scripts/` | dataset tools: `io_umi_to_single_arm.py` (export → training dataset), `calib_wrist_from_motion.py` |
 | `lerobot/` | upstream huggingface/lerobot (v0.7.1), the framework; unmodified |
+| `io_gripper_sdk/` | IO gripper SDK (camera + Feetech servo, closed-source C++ for Ubuntu 22.04), reference only; `umi_dp.live` talks to the devices directly |
 | `diffusion_policy/`, `umi_ref/` | original Columbia Diffusion Policy and UMI code, reference only (torch 1.12 / CUDA 11.6, does not run on an RTX 5090) |
 | `data/` | datasets |
 | `calib/` | wrist-camera calibration files |
@@ -52,6 +53,7 @@ References:
 - `compare.py`: scores checkpoints on the held-out episodes against one ground truth, with a "stay still" baseline.
 - `viz.py`: image → denoised trajectories vs. ground truth along a held-out episode (mp4 + png).
 - `overlay.py`: projects the trajectories into the wrist-camera image (needs a calibration).
+- `live.py`: live test on the gripper camera: denoised samples and denoising steps drawn on the live image.
 
 Defaults: 30 fps, n_obs=2, horizon=32 (~1 s), n_action_steps=16.
 
