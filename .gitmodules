@@ -7,3 +7,6 @@
 [submodule "umi_ref"]
 	path = umi_ref
 	url = https://github.com/real-stanford/universal_manipulation_interface.git
+[submodule "io_gripper_sdk"]
+	path = io_gripper_sdk
+	url = https://github.com/ioai-tech/io_gripper_sdk.git
